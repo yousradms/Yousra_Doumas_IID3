@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Reading Tracker</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+    <h1 class="text-3xl font-bold mb-4">Book Reading Tracker</h1>
+
+    <form id="bookForm" class="bg-white p-4 rounded shadow mb-6">
+        <input type="text" id="title" placeholder="Title" class="border p-2 mb-2 w-full"><br>
+        <input type="text" id="author" placeholder="Author" class="border p-2 mb-2 w-full"><br>
+        <input type="number" id="pages" placeholder="Pages" class="border p-2 mb-2 w-full"><br>
+        <input type="number" id="pagesRead" placeholder="Pages read" class="border p-2 mb-2 w-full"><br>
+        <input type="number" id="price" placeholder="Price" class="border p-2 mb-2 w-full"><br>
+
+        <select id="status" class="border p-2 mb-2 w-full">
+            <option>Read</option>
+            <option>Re-read</option>
+            <option>DNF</option>
+            <option>Currently reading</option>
+            <option>Returned Unread</option>
+            <option>Want to read</option>
+        </select><br>
+
+        <select id="format" class="border p-2 mb-2 w-full">
+            <option>Print</option>
+            <option>PDF</option>
+            <option>Ebook</option>
+            <option>AudioBook</option>
+        </select><br>
+
+        <input type="text" id="suggestedBy" placeholder="Suggested by" class="border p-2 mb-2 w-full"><br>
+
+        <button type="submit" class="bg-blue-500 text-white p-2 rounded">Add Book</button>
+    </form>
+
+    <div id="booksList" class="grid grid-cols-1 gap-4"></div>
+
+<script>
+const form = document.getElementById('bookForm');
+const booksList = document.getElementById('booksList');
+
+async function fetchBooks() {
+    const res = await fetch('http://localhost:3000/books');
+    const books = await res.json();
+    booksList.innerHTML = '';
+    let totalPages = 0;
+    let totalRead = 0;
+
+    books.forEach(book => {
+        const percent = Math.floor((book.pagesRead / book.pages) * 100);
+        totalPages += book.pages;
+        totalRead += book.pagesRead;
+
+        const div = document.createElement('div');
+        div.className = 'bg-white p-4 rounded shadow';
+        div.innerHTML = `<strong>${book.title}</strong> by ${book.author} <br> Pages: ${book.pagesRead}/${book.pages} (${percent}%) <br> Status: ${book.status} <br> Format: ${book.format} <br> Suggested by: ${book.suggestedBy} <br> Finished: ${book.finished}`;
+        booksList.appendChild(div);
+    });
+
+    const summary = document.createElement('div');
+    summary.className = 'bg-green-100 p-4 rounded shadow mt-4';
+    summary.innerHTML = `<strong>Total pages read:</strong> ${totalRead} / ${totalPages}`;
+    booksList.appendChild(summary);
+}
+
+form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = {
+        title: form.title.value,
+        author: form.author.value,
+        pages: Number(form.pages.value),
+        pagesRead: Number(form.pagesRead.value),
+        price: Number(form.price.value),
+        status: form.status.value,
+        format: form.format.value,
+        suggestedBy: form.suggestedBy.value
+    };
+    await fetch('http://localhost:3000/books', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+    form.reset();
+    fetchBooks();
+});
+
+fetchBooks();
+</script>
+</body>
+</html>

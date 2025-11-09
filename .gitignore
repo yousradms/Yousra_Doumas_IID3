@@ -1,0 +1,6 @@
+# Ignorer les node_modules de tous les sous-dossiers
+**/node_modules
+
+# Optionnel : fichiers temporaires
+.env
+*.log
